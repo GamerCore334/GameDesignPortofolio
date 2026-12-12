@@ -146,6 +146,10 @@ export function mountPlayLab(section) {
     setCursor(event)
     if (!grab || grab.id !== event.pointerId) return
     const { body, offsetX, offsetY, samples } = grab
+    if (!body.el.hasPointerCapture(grab.id)) {
+      finishGrab()
+      return
+    }
     const { x, y, t } = pointerPosition(event)
     const targetX = x + offsetX
     const targetY = y + offsetY
@@ -165,7 +169,8 @@ export function mountPlayLab(section) {
   function finishGrab(event) {
     if (!grab || (event && event.pointerId !== grab.id)) return
     const { body, id, samples, offsetX, offsetY } = grab
-    if (event?.type === 'pointerup') {
+    const released = event?.type === 'pointerup' && body.el.hasPointerCapture(id)
+    if (released) {
       const { x, y } = pointerPosition(event)
       const last = samples.at(-1)
       // Some touch devices deliver a final coordinate only on pointerup.
@@ -177,7 +182,7 @@ export function mountPlayLab(section) {
     if (body.el.hasPointerCapture(id)) body.el.releasePointerCapture(id)
 
     stop(body)
-    if (event?.type === 'pointerup' && !motion.matches) {
+    if (released && !motion.matches) {
       const { vx, vy } = releaseVelocity(samples, event.timeStamp)
       body.vx = vx
       body.vy = vy
@@ -219,9 +224,12 @@ export function mountPlayLab(section) {
   }
   desk.addEventListener('pointerenter', (event) => { if (dimensions) setCursor(event) })
   desk.addEventListener('pointermove', drag)
-  desk.addEventListener('pointerleave', () => desk.removeAttribute('data-mouse'))
-  desk.addEventListener('pointerup', finishGrab)
-  desk.addEventListener('pointercancel', finishGrab)
+  desk.addEventListener('pointerleave', () => {
+    desk.removeAttribute('data-mouse')
+    if (grab && !grab.body.el.hasPointerCapture(grab.id)) finishGrab()
+  })
+  window.addEventListener('pointerup', finishGrab)
+  window.addEventListener('pointercancel', finishGrab)
   section.querySelector('[data-reset]').addEventListener('click', () => { if (dimensions) reset(true) })
   window.addEventListener('blur', () => {
     finishGrab()
