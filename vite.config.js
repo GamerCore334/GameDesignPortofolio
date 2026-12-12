@@ -1,7 +1,10 @@
 import { defineConfig } from 'vite'
 
+const cloudPreviewHost = process.env.PORTFOLIO_PREVIEW_HOST
+
 export default defineConfig({
   base: './',
-  // Vite preview serves only the built portfolio. The Cloud portal adds owner authentication.
-  preview: { allowedHosts: ['.preview.chatgpt.site'] },
+  preview: {
+    allowedHosts: cloudPreviewHost ? [cloudPreviewHost] : [],
+  },
 })

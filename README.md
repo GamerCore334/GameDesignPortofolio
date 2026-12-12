@@ -23,7 +23,11 @@ npm run build
 npm run preview -- --port 4173 --strictPort
 ```
 
-Open `http://localhost:4173/`. Vite writes the static build to `dist/`. For a Cloud runtime with an authenticated HTTP preview on port 3000, run `npm run preview -- --host 0.0.0.0 --port 3000 --strictPort` after building.
+Open `http://localhost:4173/`. Vite writes the static build to `dist/`. For an authenticated Cloud preview on port 3000, take the hostname from the configured preview URL and start the server with it after building.
+
+```sh
+PORTFOLIO_PREVIEW_HOST=YOUR_PREVIEW_HOSTNAME npm run preview -- --host 0.0.0.0 --port 3000 --strictPort
+```
 
 ## Edit the portfolio
 
