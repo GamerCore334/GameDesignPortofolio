@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10120f">
     <meta name="description" content="Saad Ahmed’s game design portfolio. Gameplay mechanics, level design, and Unity prototyping.">
-    <link rel="icon" href="/media/shelf-planet.webp" type="image/webp">
+    <link rel="icon" href="/media/planet-icon.webp" type="image/webp">
     <title>Saad’s Design Room · Game Design Portfolio</title>
   </head>
   <body id="top">
@@ -16,7 +16,6 @@
         <div class="nav-links">
           <a href="#work">Work</a>
           <a href="#about">About</a>
-          <a href="#play-lab">Play Lab</a>
           <a href="#contact">Contact</a>
           <a class="resume-link" data-resume target="_blank" rel="noopener">Résumé <span class="arrow diagonal" aria-hidden="true"></span></a>
         </div>
@@ -29,10 +28,24 @@
           <p data-copy="intro"></p>
           <a class="primary" href="#work">View Projects <span class="arrow down" aria-hidden="true"></span></a>
         </div>
-        <figure class="hero-media">
-          <img class="hero-still" src="/media/lucky-gameplay.webp" width="1282" height="715" fetchpriority="high" alt="A small ship dashes through red countdown enemies to defend a gold planet marked 7.">
-          <figcaption><span data-copy="heroGame"></span> <span data-copy="heroMediaType"></span></figcaption>
-        </figure>
+        <section class="reel" data-reel aria-labelledby="reel-title">
+          <header class="reel-heading">
+            <div>
+              <h2 id="reel-title">Gameplay preview</h2>
+              <p data-reel-hint>Temporary clips</p>
+            </div>
+            <div class="reel-controls" aria-label="Choose a gameplay clip">
+              <button class="reel-step" type="button" data-reel-step="-1" aria-label="Previous clip"><span class="arrow left" aria-hidden="true"></span></button>
+              <span class="reel-position" data-reel-position aria-hidden="true"></span>
+              <button class="reel-step" type="button" data-reel-step="1" aria-label="Next clip"><span class="arrow" aria-hidden="true"></span></button>
+            </div>
+          </header>
+          <div class="reel-stage" data-reel-stage></div>
+          <div class="reel-toolbar">
+            <p class="reel-name" data-reel-name></p>
+          </div>
+          <p class="sr-only" role="status" data-reel-status></p>
+        </section>
       </section>
 
       <section class="work shell" id="work" aria-labelledby="work-title">
@@ -68,7 +81,7 @@
             <figcaption data-copy="processBefore"></figcaption>
           </figure>
           <figure class="process-after">
-            <img class="process-peek" src="/media/shelf-lamp.webp" width="294" height="490" alt="" aria-hidden="true" loading="lazy">
+            <img class="process-peek" src="/media/puzzle-lamp.webp" width="294" height="490" alt="" aria-hidden="true" loading="lazy">
             <img class="process-still" src="/media/town-concept.webp" width="1080" height="630" alt="Illustrated grocery shop with a handwritten shopping list." loading="lazy">
             <figcaption data-copy="processAfter"></figcaption>
           </figure>
@@ -97,29 +110,38 @@
         <div class="archive-grid" data-archive></div>
       </section>
 
-      <section class="shelf shell" id="play-lab" aria-labelledby="shelf-title">
-        <header class="shelf-head">
-          <div>
-            <p class="feature-label">Play Lab</p>
-            <h2 id="shelf-title">Sticker Shelf</h2>
-            <p id="lab-instructions" data-copy="shelfHint"></p>
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="shell contact-layout">
+          <div class="contact-copy">
+            <h2 id="contact-title">Contact me.</h2>
+            <p data-copy="contactIntro"></p>
+            <address class="contact-links">
+              <div>
+                <span>Email</span>
+                <a class="text-link" data-email><span data-copy="email"></span> <span class="arrow diagonal" aria-hidden="true"></span></a>
+              </div>
+              <div>
+                <span>Find me on</span>
+                <a class="text-link" data-linkedin target="_blank" rel="noopener">LinkedIn <span class="arrow diagonal" aria-hidden="true"></span></a>
+              </div>
+            </address>
           </div>
-          <button class="reset" type="button" data-reset>Reset</button>
-        </header>
-        <div class="desk" role="group" aria-label="Sticker Shelf props" aria-describedby="lab-instructions" data-cutouts></div>
-        <p class="sr-only" role="status" data-lab-status></p>
+          <form class="contact-form" data-contact-form aria-labelledby="contact-form-title">
+            <h3 id="contact-form-title">Send a message</h3>
+            <div class="contact-fields">
+              <label>Your name <input name="name" autocomplete="name" required maxlength="100"></label>
+              <label>Your email <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+            </div>
+            <label>Message <textarea name="message" rows="5" required maxlength="1500"></textarea></label>
+            <button class="primary" type="submit" aria-describedby="contact-help">Open email draft <span class="arrow diagonal" aria-hidden="true"></span></button>
+            <p id="contact-help" role="status">Your email app opens with the message filled in.</p>
+          </form>
+        </div>
       </section>
     </main>
-    <footer class="site-footer" id="contact">
+    <footer class="site-footer">
       <div class="shell footer-layout">
-        <div>
-          <h2>Contact</h2>
-          <p data-copy="contactIntro"></p>
-        </div>
-        <div class="footer-links">
-          <a class="primary" data-email>Email Saad <span class="arrow diagonal" aria-hidden="true"></span></a>
-          <a class="text-link" data-linkedin target="_blank" rel="noopener">LinkedIn <span class="arrow diagonal" aria-hidden="true"></span></a>
-        </div>
+        <span>Saad’s Design Room</span>
         <a class="back-top text-link" href="#top">Back to top <span class="arrow up" aria-hidden="true"></span></a>
       </div>
     </footer>

@@ -31,12 +31,14 @@ PORTFOLIO_PREVIEW_HOST=YOUR_PREVIEW_HOSTNAME npm run preview -- --host 0.0.0.0 -
 
 ## Edit the portfolio
 
-- `src/content.js` holds the bio, contact and résumé URLs, project and archive copy, and shelf asset names and poses.
-- `src/styles.css` holds the palette, layout, and transparent hit silhouettes for the shelf.
+- `src/content.js` holds the bio, contact and résumé URLs, project and archive copy, and hero clip names, poster filenames, and video filenames.
+- `src/styles.css` holds the palette, layout, and 3D reel transitions.
 - `src/main.js` renders the content and handles the Work showcase.
-- `src/play-lab.js` handles pointer capture, stacking, tap placement, keys, Reset, and resize. `src/physics.js` clamps rotated props and computes the short release glide.
-- `public/media/` holds game captures, original illustrations, transparent props, and cursor artwork.
+- `src/game-reel.js` controls 3D card selection and preview playback. `src/contact.js` formats the message for the visitor’s email app.
+- `public/media/` holds game captures and illustrations. `public/media/clips/` holds the reel’s MP4 files and WebP posters.
 
-The shelf accepts drag and drop, or select a prop and tap open space. Tab focuses each prop, arrow keys move it, and Shift plus an arrow takes a larger step. Escape clears a selection or grab. Reset restores the opening composition. A system reduced-motion preference removes gliding and switches Work to stacked cards.
+The temporary reel contains three original, silent demo clips. To replace a sample, add a 16:9 MP4 and a matching poster to `public/media/clips/` and update its entry in `src/content.js`. On mouse devices, only the hovered front card plays. The Play button supports touch and keyboard, and reduced-motion preferences turn off hover playback and card transitions.
+
+The Contact form opens a prefilled email draft in the visitor’s email app. The direct email and LinkedIn links also work independently of the form.
 
 See the [content checklist](CONTENT-CHECKLIST.md) for assets and copy to verify during review.

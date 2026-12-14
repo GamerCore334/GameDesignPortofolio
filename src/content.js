@@ -2,16 +2,13 @@ export const portfolio = {
   name: 'Saad Ahmed',
   role: 'Game Designer',
   intro: 'Gameplay mechanics, level design, and Unity prototyping.',
-  heroGame: 'Save Your Lucky Number',
-  heroMediaType: 'Gameplay still',
   bio: 'I’m Saad Ahmed, a game designer and BS Software Engineering student at Superior University. I prototype mechanics and levels in Unity and C#.',
   skills: ['Gameplay mechanics', 'Level design', 'Unity / C# prototyping'],
   processIntro: 'Little Town Learning moved from a quiz to a grocery-list mission. Here’s how the player’s task changed.',
   processBefore: 'Before · Answer a quiz',
   processAfter: 'After · Shop from a list (concept illustration)',
   archiveIntro: 'Earlier Unity projects, from input and scoring experiments to themed 2D levels and 3D movement.',
-  shelfHint: 'Drag the props, or tap one and then an open spot. With a keyboard, use Tab and the arrow keys.',
-  contactIntro: 'Let’s talk about game design.',
+  contactIntro: 'Have a game project, collaboration, or opportunity in mind? Tell me what you’re working on.',
   email: 'saad22oct2006@gmail.com',
   linkedin: 'https://www.linkedin.com/in/saad-ahmed-profile',
   resume: 'https://predeploy-8fdce9a3-saadgames-x8ddpaua-6zgdhrgtopmkry64.manus.space/manus-storage/Saad_Ahmed_Resume_df459752.pdf',
@@ -58,11 +55,10 @@ export const projects = [
   },
 ]
 
-export const cutouts = [
-  { id: 'gem', name: 'Crystal', image: 'shelf-gem.webp', width: 488, height: 343, angle: -15, desktop: [.32, .66], phone: [.29, .65] },
-  { id: 'lamp', name: 'Puzzle-room lamp', image: 'shelf-lamp.webp', width: 294, height: 490, angle: 18, desktop: [.67, .46], phone: [.73, .39] },
-  { id: 'planet', name: 'Lucky-number planet', image: 'shelf-planet.webp', width: 396, height: 390, angle: 15, desktop: [.46, .64], phone: [.37, .40] },
-  { id: 'panda', name: 'Panda', image: 'shelf-panda.webp', width: 420, height: 532, angle: -8, desktop: [.57, .60], phone: [.57, .63] },
+export const gameplayClips = [
+  { title: 'Orbital Drift', poster: 'clips/orbital-drift.webp', video: 'clips/orbital-drift.mp4', color: 'periwinkle' },
+  { title: 'Mosslight Run', poster: 'clips/mosslight-run.webp', video: 'clips/mosslight-run.mp4', color: 'lime' },
+  { title: 'Neon Slalom', poster: 'clips/neon-slalom.webp', video: 'clips/neon-slalom.mp4', color: 'coral' },
 ]
 
 export const archive = [

@@ -1,8 +1,9 @@
 import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource-variable/dm-sans'
 import './styles.css'
-import { archive, cutouts, portfolio, projects } from './content.js'
-import { mountPlayLab } from './play-lab.js'
+import { archive, gameplayClips, portfolio, projects } from './content.js'
+import { mountContact } from './contact.js'
+import { mountGameReel } from './game-reel.js'
 
 const media = (file) => `${import.meta.env.BASE_URL}media/${file}`
 
@@ -128,27 +129,9 @@ function renderArchive() {
   }
 }
 
-function renderCutouts() {
-  const target = document.querySelector('[data-cutouts]')
-  for (const item of cutouts) {
-    const prop = make('button', 'prop')
-    prop.type = 'button'
-    prop.dataset.prop = item.id
-    prop.setAttribute('aria-label', item.name)
-    prop.setAttribute('aria-pressed', 'false')
-    prop.style.aspectRatio = `${item.width} / ${item.height}`
-    const art = picture(item, '')
-    art.width = item.width
-    art.height = item.height
-    art.draggable = false
-    prop.append(art, make('span', 'prop-hit'))
-    target.append(prop)
-  }
-}
-
 applyPortfolio()
+mountGameReel(document.querySelector('[data-reel]'), gameplayClips, media)
 renderShowcase()
 renderProjects()
 renderArchive()
-renderCutouts()
-mountPlayLab(document.querySelector('#play-lab'), cutouts)
+mountContact(document.querySelector('[data-contact-form]'), portfolio.email)
