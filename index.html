@@ -3,165 +3,146 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#191820">
-    <meta name="description" content="Saad Ahmed’s game design portfolio. Gameplay mechanics, level design, and Unity prototypes.">
-    <link rel="icon" href="/media/planet.webp" type="image/webp">
+    <meta name="theme-color" content="#10120f">
+    <meta name="description" content="Saad Ahmed’s game design portfolio. Gameplay mechanics, level design, and Unity prototyping.">
+    <link rel="icon" href="/media/planet-icon.webp" type="image/webp">
     <title>Saad’s Design Room · Game Design Portfolio</title>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <nav class="shell nav" aria-label="Main navigation">
-        <a class="brand" href="#top">
-          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          Saad Ahmed
-        </a>
+        <a class="brand" href="#top" data-copy="name"></a>
         <div class="nav-links">
           <a href="#work">Work</a>
           <a href="#about">About</a>
-          <a href="#play-lab">Play Lab</a>
           <a href="#contact">Contact</a>
+          <a class="resume-link" data-resume target="_blank" rel="noopener">Résumé <span class="arrow diagonal" aria-hidden="true"></span></a>
         </div>
-        <a class="button button-outline resume-link" href="https://predeploy-8fdce9a3-saadgames-x8ddpaua-6zgdhrgtopmkry64.manus.space/manus-storage/Saad_Ahmed_Resume_df459752.pdf" target="_blank" rel="noopener">Résumé <span class="arrow-icon arrow-up-right" aria-hidden="true"></span></a>
       </nav>
     </header>
     <main id="main" tabindex="-1">
-      <section class="shell hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Saad Ahmed · Game Designer</p>
-          <h1 id="hero-title">Saad’s<br>Design <em>Room.</em></h1>
-          <p class="hero-description">I design gameplay mechanics and levels, then build them in Unity to see how they feel to play.</p>
-          <a class="button button-primary" href="#work">View Projects <span class="arrow-icon arrow-down-right" aria-hidden="true"></span></a>
+      <section class="hero shell" aria-labelledby="hero-title">
+        <h1 id="hero-title"><span class="hero-name"><span data-copy="name"></span> <span aria-hidden="true">·</span></span><strong data-copy="role"></strong></h1>
+        <div class="hero-intro">
+          <p data-copy="intro"></p>
+          <a class="primary" href="#work">View Projects <span class="arrow down" aria-hidden="true"></span></a>
         </div>
-        <figure class="hero-display">
-          <div class="game-window">
-            <div class="window-bar" aria-hidden="true">
-              <span class="window-dots"><i></i><i></i><i></i></span>
-              <span>Unity / gameplay still</span>
+        <section class="reel" data-reel aria-labelledby="reel-title">
+          <header class="reel-heading">
+            <div>
+              <h2 id="reel-title">Gameplay preview</h2>
+              <p data-reel-hint>Temporary clips</p>
             </div>
-            <img class="hero-shot" src="/media/lucky-gameplay.webp" width="1282" height="715" fetchpriority="high" alt="A small ship faces red countdown enemies as it protects a gold planet marked 7 in space.">
-          </div>
-          <img class="hero-sticker" src="/media/planet.webp" width="384" height="384" alt="" aria-hidden="true">
-          <figcaption><span aria-hidden="true" class="caption-dash"></span> Save Your Lucky Number <span class="capture-type">/ Unity game jam</span></figcaption>
-        </figure>
-      </section>
-
-      <section class="section-shell shell" id="work" aria-labelledby="work-title">
-        <header class="section-head">
-          <div>
-            <p class="eyebrow">Project notes</p>
-            <h2 id="work-title">Selected <em>Work.</em></h2>
-          </div>
-          <p class="section-intro">Three projects. The mechanics I built, the decisions behind them, and what I’d test next.</p>
-        </header>
-        <div class="project-grid" data-projects></div>
-      </section>
-
-      <section class="section-shell shell" id="process" aria-labelledby="process-title">
-        <div class="process-board">
-          <header class="process-header">
-            <p class="eyebrow">Little Town Learning / Design notes</p>
-            <h2 id="process-title">Behind the Build.</h2>
-            <p>We wanted the learning task to happen through something the player does in town. My contribution was helping replace the quiz with a grocery-list mission.</p>
+            <div class="reel-controls" aria-label="Choose a gameplay clip">
+              <button class="reel-step" type="button" data-reel-step="-1" aria-label="Previous clip"><span class="arrow left" aria-hidden="true"></span></button>
+              <span class="reel-position" data-reel-position aria-hidden="true"></span>
+              <button class="reel-step" type="button" data-reel-step="1" aria-label="Next clip"><span class="arrow" aria-hidden="true"></span></button>
+            </div>
           </header>
-          <div class="process-flow">
-            <article class="process-step">
-              <p class="eyebrow">Before</p>
-              <h3>Answer a quiz</h3>
-              <p>The player answers a question in a quiz.</p>
-              <div class="process-quiz" aria-hidden="true"><b>?</b><span></span><span></span><span></span></div>
-            </article>
-            <span class="process-arrow arrow-icon" aria-hidden="true"></span>
-            <article class="process-step process-after">
-              <p class="eyebrow">After</p>
-              <h3>Shop from a list</h3>
-              <p>The player uses a grocery list to decide which items to pick up.</p>
-              <ul class="process-list" aria-label="Illustrative grocery items">
-                <li>Apple</li><li>Carrot</li><li>Milk</li>
-              </ul>
-            </article>
+          <div class="reel-stage" data-reel-stage></div>
+          <div class="reel-toolbar">
+            <p class="reel-name" data-reel-name></p>
           </div>
-          <p class="process-caption">Illustrated design comparison</p>
-        </div>
+          <p class="sr-only" role="status" data-reel-status></p>
+        </section>
       </section>
 
-      <section class="section-shell shell about" id="about" aria-labelledby="about-title">
-        <figure class="portrait-frame">
-          <img src="/media/portrait.webp" width="624" height="624" alt="Portrait of Saad Ahmed" loading="lazy">
-          <figcaption>Saad Ahmed</figcaption>
-        </figure>
-        <div class="about-copy">
-          <p class="eyebrow">About</p>
-          <h2 id="about-title">Hi, I’m <em>Saad.</em></h2>
-          <p>I’m a game designer and BS Software Engineering student at Superior University. I prototype in Unity and C#, working on the rules, controls, and levels that shape how a game plays.</p>
-          <ul class="skill-list" aria-label="Skills">
-            <li>Gameplay mechanics</li>
-            <li>Level design</li>
-            <li>Unity / C# prototyping</li>
-          </ul>
-          <a class="text-link" href="https://www.linkedin.com/in/saad-ahmed-profile" target="_blank" rel="noopener">LinkedIn <span class="arrow-icon arrow-up-right" aria-hidden="true"></span></a>
+      <section class="work shell" id="work" aria-labelledby="work-title">
+        <div class="showcase">
+          <header class="section-head">
+            <h2 id="work-title">Selected Work</h2>
+          </header>
+          <div class="fan-wrap">
+            <div class="fan" data-fan aria-label="Project showcase"></div>
+            <div class="fan-side">
+              <nav class="project-index" data-project-index aria-label="Jump to a project"></nav>
+              <div class="fan-navigate" aria-label="Showcase controls">
+                <button type="button" data-fan-step="-1" aria-label="Previous project"><span class="arrow left" aria-hidden="true"></span></button>
+                <button type="button" data-fan-step="1" aria-label="Next project"><span class="arrow" aria-hidden="true"></span></button>
+              </div>
+              <p class="sr-only" role="status" data-fan-status></p>
+            </div>
+          </div>
         </div>
+        <div class="project-details" data-projects></div>
       </section>
 
-      <section class="section-shell shell" id="archive" aria-labelledby="archive-title">
+      <section class="process shell" id="process" aria-labelledby="process-title">
         <header class="section-head">
+          <h2 id="process-title">Behind the Build</h2>
+          <p data-copy="processIntro"></p>
+        </header>
+        <div class="process-media">
+          <figure class="process-before">
+            <div class="quiz-sheet" aria-hidden="true">
+              <b>?</b><span></span><span></span><span></span>
+            </div>
+            <figcaption data-copy="processBefore"></figcaption>
+          </figure>
+          <figure class="process-after">
+            <img class="process-peek" src="/media/puzzle-lamp.webp" width="294" height="490" alt="" aria-hidden="true" loading="lazy">
+            <img class="process-still" src="/media/town-concept.webp" width="1080" height="630" alt="Illustrated grocery shop with a handwritten shopping list." loading="lazy">
+            <figcaption data-copy="processAfter"></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="shell about-layout">
           <div>
-            <p class="eyebrow">Earlier builds</p>
-            <h2 id="archive-title">The <em>Archive.</em></h2>
+            <h2 id="about-title">About</h2>
+            <p class="about-bio" data-copy="bio"></p>
+            <ul class="capabilities" data-skills aria-label="Skills"></ul>
+            <a class="text-link" data-linkedin target="_blank" rel="noopener">LinkedIn <span class="arrow diagonal" aria-hidden="true"></span></a>
           </div>
-          <p class="section-intro">Unity projects from my first experiments with input and scoring through themed levels and 3D movement.</p>
+          <figure class="portrait">
+            <img src="/media/portrait.webp" width="624" height="624" alt="Saad Ahmed" loading="lazy">
+          </figure>
+        </div>
+      </section>
+
+      <section class="archive shell" id="archive" aria-labelledby="archive-title">
+        <header class="section-head">
+          <h2 id="archive-title">Archive</h2>
+          <p data-copy="archiveIntro"></p>
         </header>
         <div class="archive-grid" data-archive></div>
-        <p class="archive-note">Archive screenshots are available. Playable builds are unavailable here.</p>
       </section>
 
-      <section class="section-shell shell lab" id="play-lab" aria-labelledby="lab-title">
-        <header class="section-head">
-          <div>
-            <p class="eyebrow">Interactive experiment</p>
-            <h2 id="lab-title">Play <em>Lab.</em></h2>
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="shell contact-layout">
+          <div class="contact-copy">
+            <h2 id="contact-title">Contact me.</h2>
+            <p data-copy="contactIntro"></p>
+            <address class="contact-links">
+              <div>
+                <span>Email</span>
+                <a class="text-link" data-email><span data-copy="email"></span> <span class="arrow diagonal" aria-hidden="true"></span></a>
+              </div>
+              <div>
+                <span>Find me on</span>
+                <a class="text-link" data-linkedin target="_blank" rel="noopener">LinkedIn <span class="arrow diagonal" aria-hidden="true"></span></a>
+              </div>
+            </address>
           </div>
-          <p class="section-intro">A physics desk with cutouts inspired by the games above.</p>
-        </header>
-        <div class="lab-frame">
-          <div class="lab-toolbar">
-            <p id="lab-instructions">Drag to place or flick. Tab to a prop and use the arrow keys to move it.</p>
-            <button class="button button-outline reset" type="button" data-reset><span aria-hidden="true">↻</span> Reset</button>
-          </div>
-          <div class="desk" role="group" aria-label="Play Lab desk" aria-describedby="lab-instructions">
-            <span class="desk-crosshair desk-crosshair-tl" aria-hidden="true"></span>
-            <span class="desk-crosshair desk-crosshair-tr" aria-hidden="true"></span>
-            <span class="desk-crosshair desk-crosshair-bl" aria-hidden="true"></span>
-            <span class="desk-crosshair desk-crosshair-br" aria-hidden="true"></span>
-            <button class="prop" type="button" data-prop="planet" aria-label="Lucky-number planet">
-              <img src="/media/planet.webp" width="384" height="384" alt="" draggable="false">
-            </button>
-            <button class="prop" type="button" data-prop="lens" aria-label="Magnifying glass">
-              <img src="/media/lens.webp" width="384" height="384" alt="" draggable="false">
-            </button>
-            <button class="prop" type="button" data-prop="panda" aria-label="Panda token">
-              <img src="/media/panda.webp" width="384" height="384" alt="" draggable="false">
-            </button>
-          </div>
-          <p class="sr-only" role="status" data-lab-status></p>
-          <p class="lab-caption">Original illustrated cutouts</p>
+          <form class="contact-form" data-contact-form aria-labelledby="contact-form-title">
+            <h3 id="contact-form-title">Send a message</h3>
+            <div class="contact-fields">
+              <label>Your name <input name="name" autocomplete="name" required maxlength="100"></label>
+              <label>Your email <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+            </div>
+            <label>Message <textarea name="message" rows="5" required maxlength="1500"></textarea></label>
+            <button class="primary" type="submit" aria-describedby="contact-help">Open email draft <span class="arrow diagonal" aria-hidden="true"></span></button>
+            <p id="contact-help" role="status">Your email app opens with the message filled in.</p>
+          </form>
         </div>
       </section>
     </main>
-    <footer class="site-footer" id="contact">
-      <div class="shell footer-main">
-        <div>
-          <p class="eyebrow">Contact</p>
-          <h2>Let’s build <em>something.</em></h2>
-        </div>
-        <div class="footer-links">
-          <a class="button button-primary" href="mailto:saad22oct2006@gmail.com">Email Saad <span class="arrow-icon arrow-up-right" aria-hidden="true"></span></a>
-          <a class="button button-outline" href="https://www.linkedin.com/in/saad-ahmed-profile" target="_blank" rel="noopener">LinkedIn <span class="arrow-icon arrow-up-right" aria-hidden="true"></span></a>
-        </div>
-      </div>
-      <div class="shell footer-base">
-        <span>Saad Ahmed · Game Designer</span>
-        <a href="#top">Back to top <span class="arrow-icon arrow-up" aria-hidden="true"></span></a>
+    <footer class="site-footer">
+      <div class="shell footer-layout">
+        <span>Saad’s Design Room</span>
+        <a class="back-top text-link" href="#top">Back to top <span class="arrow up" aria-hidden="true"></span></a>
       </div>
     </footer>
     <script type="module" src="/src/main.js"></script>
