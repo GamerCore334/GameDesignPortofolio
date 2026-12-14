@@ -1,68 +1,53 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { advance, bound, limitSpeed, moveBody, releaseVelocity, STEP } from '../src/physics.js'
+import { bound, glide, releaseVelocity } from '../src/physics.js'
 
-const desk = { width: 800, height: 400, maxSpeed: 1300 }
+const desk = { width: 800, height: 400 }
 
-function body(x, y, overrides = {}) {
-  return {
-    x, y, vx: 0, vy: 0, angle: 0, spin: 0,
-    size: 100, mass: 1, drag: 3, shape: [[0, 0, .425]],
-    ...overrides,
-  }
+function prop(overrides = {}) {
+  return { x: 100, y: 200, width: 150, height: 100, vx: 0, vy: 0, angle: 0, ...overrides }
 }
 
-test('release speed distinguishes a gentle move and a paused release from a flick', () => {
-  const slow = [{ x: 10, y: 10, t: 0 }, { x: 16, y: 10, t: 65 }]
-  const quick = [{ x: 10, y: 10, t: 0 }, { x: 76, y: 10, t: 29 }]
+test('rotated cutouts stay fully inside the shelf', () => {
+  const lamp = prop({ x: 795, y: 8, width: 70, height: 170, angle: -Math.PI / 2 })
+  bound(lamp, desk)
+  assert.equal(lamp.x, 711)
+  assert.ok(Math.abs(lamp.y - 39) < 1e-8)
+})
+
+test('a larger cutout stays centered on constrained axes', () => {
+  const panda = prop({ x: 795, y: 8, width: 600, height: 400 })
+  bound(panda, { width: 320, height: 250 })
+  assert.equal(panda.x, 160)
+  assert.equal(panda.y, 125)
+})
+
+test('only fast, recent drag samples produce a bounded glide', () => {
+  const slow = [{ x: 10, y: 10, t: 5 }, { x: 16, y: 10, t: 65 }]
+  const fast = [{ x: 10, y: 10, t: 1 }, { x: 140, y: 10, t: 25 }]
   assert.deepEqual(releaseVelocity(slow, 66), { vx: 0, vy: 0 })
-  assert.deepEqual(releaseVelocity(quick, 120), { vx: 0, vy: 0 })
-  assert.ok(releaseVelocity(quick, 30).vx > 2000)
+  assert.deepEqual(releaseVelocity(fast, 125), { vx: 0, vy: 0 })
+  assert.deepEqual(releaseVelocity(fast, 30), { vx: 400, vy: 0 })
 })
 
-test('flick speed and spin have upper bounds', () => {
-  const prop = body(100, 100, { vx: 3900, vy: 2500, spin: -20 })
-  limitSpeed(prop, desk.maxSpeed)
-  assert.ok(Math.abs(Math.hypot(prop.vx, prop.vy) - desk.maxSpeed) < 1e-8)
-  assert.equal(prop.spin, -6)
-})
-
-test('rotated compound collider stays inside the desk', () => {
-  const prop = body(795, 8, { angle: -Math.PI / 2, shape: [[0, 0, .31], [.3, .3, .15]] })
-  bound(prop, desk)
-  assert.equal(prop.x, 750)
-  assert.equal(prop.y, 50)
-})
-
-test('a wall sends a flick back into the desk and damping brings it to rest', () => {
-  const prop = body(63, 200, { vx: -800 })
-  let bounced = false
-  for (let step = 0; step < 500; step++) {
-    advance([prop], desk, STEP)
-    assert.ok(prop.x >= 47.5 && prop.x <= 752.5)
-    bounced ||= prop.vx > 0
+test('a glide travels briefly and never bounces or moves other props', () => {
+  const crystal = prop({ x: 100, vx: -400 })
+  const panda = prop({ x: 160 })
+  let moving
+  for (let step = 0; step < 40; step++) {
+    const oldX = crystal.x
+    moving = glide(crystal, desk, 1 / 120)
+    assert.ok(crystal.x <= oldX)
   }
-  assert.ok(bounced)
-  assert.equal(prop.vx, 0)
-  assert.equal(prop.spin, 0)
+  assert.equal(crystal.x, 79)
+  assert.equal(moving, false)
+  assert.equal(panda.x, 160)
 })
 
-test('a fast collision moves the other prop and preserves separation', () => {
-  const heavy = body(170, 200, { mass: 1.26, vx: 1300 })
-  const light = body(345, 200, { mass: .83 })
-  for (let step = 0; step < 45; step++) {
-    advance([heavy, light], desk, STEP)
-    assert.ok(light.x - heavy.x >= 85 - .0001)
-  }
-  assert.ok(light.x >= 415)
-  assert.ok(light.vx > heavy.vx)
-})
-
-test('direct placement stops at a neighboring prop without transferring motion', () => {
-  const moving = body(170, 190)
-  const fixed = body(325, 190)
-  moveBody(moving, 415, 190, [moving, fixed], desk)
-  assert.ok(moving.x > 170 && moving.x <= 240)
-  assert.equal(fixed.x, 325)
-  assert.equal(fixed.vx, 0)
+test('unobstructed glide settles within 37 pixels at maximum speed', () => {
+  const planet = prop({ x: 150, vx: 400 })
+  let moving
+  for (let step = 0; step < 70; step++) moving = glide(planet, desk, 1 / 120)
+  assert.ok(planet.x > 177 && planet.x <= 187)
+  assert.equal(moving, false)
 })

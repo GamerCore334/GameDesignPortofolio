@@ -1,196 +1,188 @@
-import { STEP, advance, bound, clamp, limitSpeed, moveBody, releaseVelocity, solveContacts, stop } from './physics.js'
-
-// Collider positions and radii are fractions of the cutout image width.
-const cutouts = {
-  planet: { mass: 1.26, drag: 2.9, angle: -13, wide: [.23, .52], narrow: [.25, .35], shape: [[0, -.005, .429]] },
-  lens: {
-    mass: .83, drag: 2.7, angle: -19, wide: [.51, .38], narrow: [.69, .53],
-    shape: [[-.128, -.139, .317], [.132, .142, .145], [.337, .323, .133]],
-  },
-  panda: { mass: 1, drag: 3.1, angle: 12, wide: [.77, .61], narrow: [.32, .76], shape: [[0, 0, .425]] },
-}
+import { bound, glide, releaseVelocity, stop } from './physics.js'
 
 const arrows = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
 }
+const TAP_DISTANCE = 6
 
-export function mountPlayLab(section) {
+export function mountPlayLab(section, cutouts) {
   const desk = section.querySelector('.desk')
-  const instructions = section.querySelector('#lab-instructions')
   const status = section.querySelector('[data-lab-status]')
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const bodies = [...desk.querySelectorAll('[data-prop]')].map((el) => {
-    const config = cutouts[el.dataset.prop]
-    return { ...config, homeAngle: config.angle * Math.PI / 180, el, x: 0, y: 0, vx: 0, vy: 0, spin: 0 }
-  })
+  const bodies = cutouts.map((item) => ({
+    ...item,
+    el: desk.querySelector(`[data-prop="${item.id}"]`),
+    angle: item.angle * Math.PI / 180,
+  }))
 
   let dimensions
-  let grab = null
+  let grab
+  let selected
+  let placement
+  let level = bodies.length
   let frame = 0
+  let gliding
   let previousTime = 0
-  let accumulator = 0
 
-  function render() {
-    for (const body of bodies) {
-      body.el.style.left = `${body.x}px`
-      body.el.style.top = `${body.y}px`
-      body.el.style.transform = `translate3d(-50%, -50%, 0) rotate(${body.angle}rad)`
-    }
+  function render(body) {
+    body.el.style.setProperty('--x', `${body.x}px`)
+    body.el.style.setProperty('--y', `${body.y}px`)
+    body.el.style.setProperty('--angle', `${body.angle}rad`)
+    body.el.style.zIndex = body.level
+  }
+
+  function place(body, x, y) {
+    body.x = x
+    body.y = y
+    bound(body, dimensions)
+    render(body)
+  }
+
+  function bringForward(body) {
+    body.level = ++level
+    render(body)
+  }
+
+  function select(body) {
+    selected?.el.setAttribute('aria-pressed', 'false')
+    selected = body
+    if (!body) return
+    body.el.setAttribute('aria-pressed', 'true')
+    bringForward(body)
+    status.textContent = `${body.name} selected. Tap an open spot to place it.`
   }
 
   function halt() {
     cancelAnimationFrame(frame)
     frame = 0
     previousTime = 0
-    accumulator = 0
-    bodies.forEach(stop)
+    if (gliding) stop(gliding)
+    gliding = null
+  }
+
+  function update(time) {
+    frame = 0
+    const dt = previousTime ? Math.min((time - previousTime) / 1000, .04) : 1 / 60
+    previousTime = time
+    const stillMoving = glide(gliding, dimensions, dt)
+    render(gliding)
+    if (stillMoving) frame = requestAnimationFrame(update)
+    else halt()
   }
 
   function reset(announce = false) {
     finishGrab()
     halt()
-    const layout = dimensions.width < 530 ? 'narrow' : 'wide'
-    for (const body of bodies) {
-      body.x = body[layout][0] * dimensions.width
-      body.y = body[layout][1] * dimensions.height
-      body.angle = body.homeAngle
-      bound(body, dimensions)
-    }
-    solveContacts(bodies, dimensions)
-    render()
-    if (announce) status.textContent = 'Play Lab reset.'
+    select(null)
+    placement = null
+    const layout = dimensions.width < 650 ? 'phone' : 'desktop'
+    bodies.forEach((body, i) => {
+      body.level = i + 1
+      place(body, body[layout][0] * dimensions.width, body[layout][1] * dimensions.height)
+    })
+    level = bodies.length
+    if (announce) status.textContent = 'Sticker Shelf reset.'
   }
 
   function measure() {
     const width = desk.clientWidth
     const height = desk.clientHeight
-    if (!width || !height) return
-    if (dimensions?.width === width && dimensions?.height === height) return
-
+    if (!width || !height || (dimensions?.width === width && dimensions?.height === height)) return
     const previous = dimensions
-    dimensions = { width, height, maxSpeed: clamp(width * 2.25, 570, 1550) }
-    for (const body of bodies) body.size = body.el.offsetWidth
+    dimensions = { width, height }
+    for (const body of bodies) {
+      body.width = body.el.offsetWidth
+      body.height = body.el.offsetHeight
+    }
     if (!previous) {
       reset()
       return
     }
-
     finishGrab()
     halt()
-    for (const body of bodies) {
-      body.x *= width / previous.width
-      body.y *= height / previous.height
-      bound(body, dimensions)
-    }
-    solveContacts(bodies, dimensions)
-    render()
+    placement = null
+    for (const body of bodies) place(body, body.x * width / previous.width, body.y * height / previous.height)
   }
 
-  function update(time) {
-    frame = 0
-    accumulator += previousTime ? Math.min((time - previousTime) / 1000, .042) : STEP
-    previousTime = time
-    let moving = true
-    while (accumulator >= STEP) {
-      moving = advance(bodies, dimensions, STEP, grab?.body)
-      accumulator -= STEP
-    }
-    render()
-    if (moving) startAnimation()
-    else {
-      previousTime = 0
-      accumulator = 0
-    }
-  }
-
-  function startAnimation() {
-    if (!motion.matches && !frame) frame = requestAnimationFrame(update)
-  }
-
-  function pointerPosition(event) {
+  function point(event) {
     const rect = desk.getBoundingClientRect()
     return { x: event.clientX - rect.left, y: event.clientY - rect.top, t: event.timeStamp }
   }
 
-  function setCursor(event) {
-    if (event.pointerType !== 'mouse') {
-      desk.removeAttribute('data-mouse')
-      return
-    }
-    const { x, y } = pointerPosition(event)
-    desk.toggleAttribute('data-mouse', x >= 0 && y >= 0 && x < dimensions.width && y < dimensions.height)
+  function inside({ x, y }) {
+    return x >= 0 && y >= 0 && x < dimensions.width && y < dimensions.height
   }
 
-  function beginGrab(event) {
-    if (grab || event.button !== 0 || !event.isPrimary || !dimensions) return
-    const body = bodies.find((item) => item.el === event.currentTarget)
-    const { x, y, t } = pointerPosition(event)
-    stop(body)
-    grab = {
-      id: event.pointerId, body, offsetX: body.x - x, offsetY: body.y - y,
-      samples: [{ x: body.x, y: body.y, t }],
-    }
+  function setCursor(event) {
+    desk.toggleAttribute('data-mouse', event.pointerType === 'mouse' && inside(point(event)))
+  }
+
+  function beginGrab(event, body) {
+    if (!dimensions || grab || event.button !== 0 || !event.isPrimary) return
     try {
       body.el.setPointerCapture(event.pointerId)
     } catch {
-      grab = null
       return
+    }
+    halt()
+    bringForward(body)
+    const start = point(event)
+    grab = {
+      body, id: event.pointerId, start,
+      offsetX: body.x - start.x,
+      offsetY: body.y - start.y,
+      samples: [{ x: body.x, y: body.y, t: start.t }],
+      moved: false,
     }
     body.el.classList.add('is-held')
     desk.classList.add('is-grabbing')
     setCursor(event)
   }
 
+  function moveGrab({ x, y, t }) {
+    const { body, start, offsetX, offsetY, samples } = grab
+    if (!grab.moved && Math.hypot(x - start.x, y - start.y) < TAP_DISTANCE) return
+    grab.moved = true
+    select(null)
+    place(body, x + offsetX, y + offsetY)
+    samples.push({ x: body.x, y: body.y, t })
+    while (samples.length > 1 && t - samples[0].t > 125) samples.shift()
+  }
+
   function drag(event) {
     if (!dimensions) return
     setCursor(event)
     if (!grab || grab.id !== event.pointerId) return
-    const { body, offsetX, offsetY, samples } = grab
-    if (!body.el.hasPointerCapture(grab.id)) {
-      finishGrab()
-      return
-    }
-    const { x, y, t } = pointerPosition(event)
-    const targetX = x + offsetX
-    const targetY = y + offsetY
-    const elapsed = Math.max((t - samples.at(-1).t) / 1000, STEP)
-    body.vx = (targetX - body.x) / elapsed
-    body.vy = (targetY - body.y) / elapsed
-    limitSpeed(body, dimensions.maxSpeed)
-    moveBody(body, targetX, targetY, bodies, dimensions, !motion.matches)
-    stop(body)
-
-    samples.push({ x: body.x, y: body.y, t })
-    while (samples.length > 1 && t - samples[0].t > 125) samples.shift()
-    render()
-    startAnimation()
+    if (!grab.body.el.hasPointerCapture(grab.id)) finishGrab()
+    else moveGrab(point(event))
   }
 
   function finishGrab(event) {
     if (!grab || (event && event.pointerId !== grab.id)) return
-    const { body, id, samples, offsetX, offsetY } = grab
+    const { body, id, samples } = grab
     const released = event?.type === 'pointerup' && body.el.hasPointerCapture(id)
     if (released) {
-      const { x, y } = pointerPosition(event)
+      const current = point(event)
       const last = samples.at(-1)
-      // Some touch devices deliver a final coordinate only on pointerup.
-      if (Math.hypot(x + offsetX - last.x, y + offsetY - last.y) > 1) drag(event)
+      if (Math.hypot(current.x + grab.offsetX - last.x, current.y + grab.offsetY - last.y) > 1) moveGrab(current)
     }
+    const moved = grab.moved
     grab = null
     body.el.classList.remove('is-held')
     desk.classList.remove('is-grabbing')
     if (body.el.hasPointerCapture(id)) body.el.releasePointerCapture(id)
-
-    stop(body)
-    if (released && !motion.matches) {
-      const { vx, vy } = releaseVelocity(samples, event.timeStamp)
-      body.vx = vx
-      body.vy = vy
-      body.spin = (vx - vy * .42) / 360
-      limitSpeed(body, dimensions.maxSpeed)
-      if (body.vx || body.vy) startAnimation()
+    if (!released) return
+    if (!moved) {
+      select(selected === body ? null : body)
+      return
     }
-    if (event?.type === 'pointercancel') desk.removeAttribute('data-mouse')
+    if (!motion.matches) {
+      Object.assign(body, releaseVelocity(samples, event.timeStamp))
+      if (body.vx || body.vy) {
+        gliding = body
+        frame = requestAnimationFrame(update)
+      }
+    }
   }
 
   function nudge(event, body) {
@@ -198,48 +190,68 @@ export function mountPlayLab(section) {
     if (!direction || grab || !dimensions) return
     event.preventDefault()
     halt()
-    const [x, y] = direction
-    const distance = event.shiftKey ? 32 : 13
-    const before = [body.x, body.y]
-    moveBody(body, body.x + x * distance, body.y + y * distance, bodies, dimensions)
-    render()
-    const moved = body.x !== before[0] || body.y !== before[1]
-    status.textContent = moved
-      ? `${body.el.getAttribute('aria-label')} at ${Math.round(100 * body.x / dimensions.width)}% across, ${Math.round(100 * body.y / dimensions.height)}% down.`
-      : 'The desk edge or another prop is in the way.'
-  }
-
-  function updateMotionPreference() {
-    finishGrab()
-    halt()
-    instructions.textContent = motion.matches
-      ? 'Drag to place. Tab to a prop and use the arrow keys to move it.'
-      : 'Drag to place or flick. Tab to a prop and use the arrow keys to move it.'
+    bringForward(body)
+    const distance = event.shiftKey ? 32 : 14
+    place(body, body.x + direction[0] * distance, body.y + direction[1] * distance)
+    status.textContent = `${body.name} at ${Math.round(100 * body.x / dimensions.width)}% across, ${Math.round(100 * body.y / dimensions.height)}% down.`
   }
 
   for (const body of bodies) {
-    body.el.addEventListener('pointerdown', beginGrab)
+    body.el.addEventListener('pointerdown', (event) => beginGrab(event, body))
     body.el.addEventListener('lostpointercapture', finishGrab)
+    body.el.addEventListener('focus', () => {
+      if (!grab && body.el.matches(':focus-visible') && dimensions) bringForward(body)
+    })
     body.el.addEventListener('keydown', (event) => nudge(event, body))
+    body.el.addEventListener('click', (event) => {
+      if (event.detail === 0) select(selected === body ? null : body)
+    })
   }
+
   desk.addEventListener('pointerenter', (event) => { if (dimensions) setCursor(event) })
   desk.addEventListener('pointermove', drag)
   desk.addEventListener('pointerleave', () => {
     desk.removeAttribute('data-mouse')
     if (grab && !grab.body.el.hasPointerCapture(grab.id)) finishGrab()
   })
-  window.addEventListener('pointerup', finishGrab)
-  window.addEventListener('pointercancel', finishGrab)
-  section.querySelector('[data-reset]').addEventListener('click', () => { if (dimensions) reset(true) })
+  desk.addEventListener('pointerdown', (event) => {
+    if (event.target === desk && selected && event.isPrimary && event.button === 0) {
+      placement = { id: event.pointerId, body: selected, start: point(event) }
+    }
+  })
+  window.addEventListener('pointerup', (event) => {
+    finishGrab(event)
+    if (placement?.id !== event.pointerId) return
+    const { body, start } = placement
+    placement = null
+    const target = point(event)
+    if (inside(target) && Math.hypot(target.x - start.x, target.y - start.y) < TAP_DISTANCE) {
+      place(body, target.x, target.y)
+      select(null)
+      status.textContent = `${body.name} placed.`
+    }
+  })
+  window.addEventListener('pointercancel', (event) => {
+    finishGrab(event)
+    if (placement?.id === event.pointerId) placement = null
+    desk.removeAttribute('data-mouse')
+  })
   window.addEventListener('blur', () => {
     finishGrab()
+    placement = null
     desk.removeAttribute('data-mouse')
   })
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && grab) finishGrab()
+    if (event.key !== 'Escape') return
+    finishGrab()
+    select(null)
+    placement = null
   })
-  motion.addEventListener('change', updateMotionPreference)
+  motion.addEventListener('change', () => {
+    finishGrab()
+    halt()
+  })
+  section.querySelector('[data-reset]').addEventListener('click', () => { if (dimensions) reset(true) })
   measure()
-  updateMotionPreference()
   new ResizeObserver(measure).observe(desk)
 }
